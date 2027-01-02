@@ -1,0 +1,133 @@
+{
+  "manifest_version": "1.0.0",
+  "framework": "CADENCE",
+  "title": "CADENCE: Cognitive-Action Deconfounded Evolution for Calibrated Computer-Use Agent Evaluation",
+  "frozen_across_all_benchmarks": true,
+  "total_evaluated_episodes": 32655,
+  "benchmark_episode_counts": {
+    "cadence_arena_2027": 624,
+    "fp_agent_7728": 7728,
+    "known_actions_14llm": 23103,
+    "cadence_coexec": 1200
+  },
+  "d": 8,
+  "d_b": 38,
+  "d_m": 44,
+  "p": 82,
+  "W_sub": 6,
+  "W_mic": 3,
+  "gamma": 0.5,
+  "r_max": 12,
+  "tau_0": 0.05,
+  "tau_tree": 0.5,
+  "d_lat": 32,
+  "beta": 0.45,
+  "alpha_H": 0.015,
+  "kappa": 3.0,
+  "eta": 0.65,
+  "lambda_sw": 0.72,
+  "modules": {
+    "pc_mbb": {
+      "d": 8,
+      "d_b": 38,
+      "dt_min_ms": 0.25,
+      "W_sub": 6,
+      "stride_sub": 3,
+      "W_mic": 3,
+      "stride_mic": 2,
+      "shrinkage_gamma_s": 0.01
+    },
+    "rc_imh": {
+      "d_m": 44,
+      "n_eiu_primitives": 12,
+      "n_cognitive_roles": 5,
+      "role_trigram_space": 125,
+      "n_subgoal_clause_types": 4,
+      "n_canonical_motifs": 18
+    },
+    "octd": {
+      "p": 82,
+      "gamma": 0.5,
+      "r_max": 12,
+      "mu_min": 0.0001,
+      "tau_0": 0.05,
+      "lambda_orth": 0.85,
+      "tau_tree": 0.5
+    },
+    "dual_tower": {
+      "d_lat": 32,
+      "lambda_sup": 0.15,
+      "lambda_env": 0.12,
+      "grl_alpha_range": [
+        0.0,
+        0.35
+      ],
+      "beta": 0.45,
+      "optimizer": "AdamW",
+      "lr": 0.0025,
+      "weight_decay": 0.001,
+      "epochs": 42
+    },
+    "sttc_cpa": {
+      "proper_train_cal_split": [
+        0.8,
+        0.2
+      ],
+      "alpha_H": 0.015,
+      "kappa": 3.0,
+      "eta": 0.65,
+      "lambda_sw": 0.72,
+      "window_units": 3,
+      "min_segment_units": 2
+    }
+  },
+  "vocabularies": {
+    "eiu_primitives": [
+      "ballistic_seek",
+      "corrective_glide",
+      "hover_verify",
+      "dwell_commit",
+      "instant_teleport",
+      "keystroke_flow",
+      "keystroke_rollover",
+      "edit_backtrack",
+      "programmatic_fill",
+      "scroll_scan",
+      "focus_switch",
+      "planner_stall"
+    ],
+    "cognitive_roles": [
+      "P",
+      "S",
+      "V",
+      "C",
+      "R"
+    ],
+    "subgoal_relations": [
+      "verified_commit",
+      "direct_teleport",
+      "exploratory_scan",
+      "repair_cycle"
+    ],
+    "canonical_motifs": [
+      "TRI_S_V_C",
+      "TRI_V_C_S",
+      "TRI_C_R_C",
+      "TRI_S_S_V",
+      "TRI_P_S_V",
+      "TRI_C_C_ROLL",
+      "TRI_P_C_P",
+      "TRI_P_S_P",
+      "TRI_C_P_C",
+      "TRI_TELE_CHAIN",
+      "TRI_P_TELE_P",
+      "TRI_S_C_P",
+      "HYP_VERIFIED_ELAB",
+      "HYP_VERIFIED_CONT",
+      "HYP_TELE_MONOCULTURE",
+      "HYP_SCAN_VERIFY",
+      "HYP_REPAIR_RECOVERY",
+      "HYP_SCAN_TELEPORT"
+    ]
+  }
+}

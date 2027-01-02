@@ -1,0 +1,207 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cadence"
+version = "1.0.0"
+description = "CADENCE: Cognitive-Action Deconfounded Evolution for Calibrated Computer-Use Agent Evaluation"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Anonymous Authors" }]
+maintainers = [{ name = "Anonymous Authors" }]
+keywords = [
+  "computer-use agents",
+  "behavioral auditing",
+  "brownian bridge",
+  "interaction hypergraphs",
+  "causal deconfounding",
+  "conformal calibration",
+  "chrome extension",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Environment :: Web Environment",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+  "Topic :: Security",
+  "Typing :: Typed",
+]
+dependencies = [
+  "numpy>=2.0",
+  "scipy>=1.13",
+  "scikit-learn>=1.5",
+  "torch>=2.3",
+  "xgboost>=2.1",
+  "jsonschema>=4.23,<5",
+  "fastapi>=0.115",
+  "uvicorn>=0.32",
+]
+
+[project.optional-dependencies]
+benchmarks = [
+  "ijson>=3.3",
+  "pyarrow>=18.0",
+  "matplotlib>=3.9",
+  "playwright>=1.48",
+]
+
+[project.urls]
+Homepage = "https://github.com/cadence-anon-2027/CADENCE"
+Repository = "https://github.com/cadence-anon-2027/CADENCE"
+Documentation = "https://github.com/cadence-anon-2027/CADENCE"
+Issues = "https://github.com/cadence-anon-2027/CADENCE"
+Changelog = "https://github.com/cadence-anon-2027/CADENCE"
+Security = "https://github.com/cadence-anon-2027/CADENCE"
+
+[project.scripts]
+cadence = "cadence.cli:main"
+
+[dependency-groups]
+test = ["pytest>=8.3", "hypothesis>=6.120", "coverage[toml]>=7.6", "pyyaml>=6.0", "httpx>=0.27"]
+lint = ["ruff==0.17.0", "mypy>=1.13"]
+dev = [
+  { include-group = "test" },
+  { include-group = "lint" },
+  "nox>=2025.2.9",
+  "pre-commit>=4.0",
+  "pip-audit>=2.7",
+  "cyclonedx-bom>=5.1",
+  "build>=1.2",
+  "twine>=6.1",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+required-version = ">=0.6"
+
+# ---------------------------------------------------------------- packaging --
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cadence"]
+exclude = ["**/__pycache__", "**/*.py[cod]"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/examples",
+  "/docs",
+  "/README.md",
+  "/LICENSE",
+  "/NOTICE",
+  "/THIRD_PARTY_NOTICES.md",
+  "/pyproject.toml",
+]
+exclude = [
+  "/benchmarks",
+  "/papers",
+  "/extension",
+  "/.github",
+  "/.venv",
+  "/dist",
+  "**/__pycache__",
+  "**/*.py[cod]",
+]
+
+# ------------------------------------------------------------------- pytest --
+
+[tool.pytest.ini_options]
+minversion = "8.3"
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib", "-ra", "--strict-markers", "--strict-config", "-p", "no:cacheprovider"]
+pythonpath = [".", "src"]
+xfail_strict = true
+markers = [
+  "slow: long-running test",
+  "requires_private_data: needs private data outside git",
+  "requires_network: needs outbound network access",
+]
+
+# ----------------------------------------------------------------- coverage --
+
+[tool.coverage.run]
+branch = true
+source = ["cadence"]
+relative_files = true
+
+[tool.coverage.paths]
+source = ["src/cadence", "*/site-packages/cadence"]
+
+[tool.coverage.report]
+fail_under = 80
+precision = 1
+show_missing = true
+skip_covered = true
+exclude_also = [
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+  "if __name__ == .__main__.:",
+  "@(abc\\.)?abstractmethod",
+  "\\.\\.\\.$",
+]
+
+[tool.coverage.xml]
+output = "coverage.xml"
+
+# --------------------------------------------------------------------- ruff --
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+src = ["src", "."]
+extend-exclude = [
+  "papers",
+]
+
+[tool.ruff.format]
+line-ending = "lf"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "PIE", "RUF100"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["cadence", "benchmarks", "tools", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011", "B017"]
+
+# --------------------------------------------------------------------- mypy --
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src/cadence"]
+mypy_path = "src"
+strict = true
+show_error_codes = true
+warn_unreachable = true
+pretty = false
+
+[[tool.mypy.overrides]]
+module = [
+  "scipy",
+  "scipy.*",
+  "sklearn",
+  "sklearn.*",
+  "xgboost",
+  "xgboost.*",
+  "jsonschema",
+  "jsonschema.*",
+]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*", "benchmarks.*", "tools.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+check_untyped_defs = true
